@@ -7,11 +7,127 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="/static/app.css">
-    <script src="/static/app.js" defer></script>
+    <link rel="stylesheet" href="/static/auth.css">
+    <script src="/static/config.js"></script>
+    <script src="/static/main.js" defer></script>
 </head>
 <body class="dark">
 
-<div class="container">
+<div id="authShell" class="auth-shell">
+    <div class="auth-card">
+        <section class="auth-hero">
+            <div class="logo"><i data-lucide="leaf"></i> EduLeap</div>
+            <h1>Learn, track progress, and come back to your own data.</h1>
+            <p>Create an account or sign in to save courses, completed modules, certificates, and your XP in the database.</p>
+            <div class="auth-points">
+                <div class="auth-point">
+                    <i data-lucide="shield-check"></i>
+                    <div>
+                        <strong>Database-backed accounts</strong>
+                        <p>Your user profile and login stay saved in SQLite.</p>
+                    </div>
+                </div>
+                <div class="auth-point">
+                    <i data-lucide="award"></i>
+                    <div>
+                        <strong>Per-user progress</strong>
+                        <p>Each account keeps its own watched modules, course completions, and points.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="auth-panel">
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="loginTab">Login</button>
+                <button type="button" class="auth-tab" id="registerTab">Sign Up</button>
+            </div>
+            <h2>Welcome to EduLeap</h2>
+            <p>Use the demo account or create your own account.</p>
+            <div id="authStatus" class="auth-status"></div>
+            <div class="social-auth">
+                <div class="auth-divider"><span>Continue with</span></div>
+                <div id="socialAuthButtons" class="social-auth-buttons"></div>
+                <div id="socialAuthStatus" class="auth-help auth-help-tight"></div>
+            </div>
+            <form id="loginForm" class="auth-form">
+                <label>
+                    Email
+                    <input type="email" name="email" placeholder="alex@eduleap.com" required>
+                </label>
+                <label>
+                    Password
+                    <div class="password-field">
+                        <input type="password" name="password" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" data-target="loginPassword">Show</button>
+                    </div>
+                </label>
+                <div class="captcha-card">
+                    <div class="captcha-head">
+                        <span>CAPTCHA</span>
+                        <button type="button" class="captcha-refresh" id="loginCaptchaRefresh">Refresh</button>
+                    </div>
+                    <div class="captcha-prompt" id="loginCaptchaPrompt">Loading CAPTCHA...</div>
+                    <input type="hidden" name="captcha_token" id="loginCaptchaToken">
+                    <label>
+                        Answer
+                        <input type="text" name="captcha_answer" id="loginCaptchaAnswer" placeholder="Enter the answer" required autocomplete="off">
+                    </label>
+                </div>
+                <label id="resetOtpGroup" class="hidden">
+                    Reset OTP
+                    <input type="text" name="otp_code" id="resetOtpCode" placeholder="Enter the 6-digit code" inputmode="numeric" autocomplete="one-time-code">
+                </label>
+                <div class="auth-actions">
+                    <button type="submit" class="btn-lime">Login</button>
+                    <button type="button" class="auth-secondary-btn" id="startResetPasswordButton">Send Reset OTP</button>
+                    <button type="button" class="auth-secondary-btn hidden" id="verifyResetPasswordButton">Verify OTP & Update Password</button>
+                </div>
+                <div class="auth-help">If you forgot the old password, enter your email, type the new password here, solve the CAPTCHA, send the reset OTP, then verify it.</div>
+                <div class="auth-hint">Demo login: <code>alex@eduleap.com</code> / <code>demo12345</code></div>
+            </form>
+            <form id="registerForm" class="auth-form hidden">
+                <label>
+                    Full Name
+                    <input type="text" name="name" placeholder="Your full name" required>
+                </label>
+                <label>
+                    Email
+                    <input type="email" name="email" placeholder="you@example.com" required>
+                </label>
+                <label>
+                    Password
+                    <div class="password-field">
+                        <input type="password" name="password" id="registerPassword" placeholder="At least 6 characters" required>
+                        <button type="button" class="password-toggle" data-target="registerPassword">Show</button>
+                    </div>
+                </label>
+                <div class="captcha-card">
+                    <div class="captcha-head">
+                        <span>CAPTCHA</span>
+                        <button type="button" class="captcha-refresh" id="registerCaptchaRefresh">Refresh</button>
+                    </div>
+                    <div class="captcha-prompt" id="registerCaptchaPrompt">Loading CAPTCHA...</div>
+                    <input type="hidden" name="captcha_token" id="registerCaptchaToken">
+                    <label>
+                        Answer
+                        <input type="text" name="captcha_answer" id="registerCaptchaAnswer" placeholder="Enter the answer" required autocomplete="off">
+                    </label>
+                </div>
+                <label id="registerOtpGroup" class="hidden">
+                    Verification OTP
+                    <input type="text" name="otp_code" id="registerOtpCode" placeholder="Enter the 6-digit code" inputmode="numeric" autocomplete="one-time-code">
+                </label>
+                <div class="auth-actions">
+                    <button type="button" class="auth-secondary-btn" id="sendRegisterOtpButton">Send Verification OTP</button>
+                    <button type="submit" class="btn-lime hidden" id="verifyRegisterOtpButton">Verify OTP & Create Account</button>
+                </div>
+                <div class="auth-help">Your account is created only after the OTP sent to your email is verified.</div>
+            </form>
+        </section>
+    </div>
+</div>
+
+<div id="appShell" class="container hidden">
     <aside class="sidebar">
         <div class="logo"><i data-lucide="leaf"></i> EduLeap</div>
         <ul>
@@ -23,7 +139,7 @@
             </li>
             <li class="nav-item" id="nav-courses" onclick="showPage('courses')">
                 <i data-lucide="users"></i> Courses 
-                <span class="badge">8</span>
+                <span id="coursesCountBadge" class="badge">0</span>
             </li>
             <li class="nav-item" id="nav-progress" onclick="showPage('progress')">
                 <i data-lucide="folder"></i> Stats
@@ -54,7 +170,7 @@
                     <i data-lucide="chevron-down"></i>
                 </div>
                 <div id="profileDropdown" class="profile-dropdown">
-                    <div class="profile-item"><strong>Alex Dev</strong></div>
+                    <div class="profile-item"><strong id="profileName">Alex Dev</strong></div>
                     <div class="profile-item" onclick="logout()">Logout</div>
                 </div>
             </div>
@@ -63,7 +179,7 @@
         <div id="dashboard" class="page active">
             <div class="hero-card">
                 <div class="hero-text">
-                    <h1>Welcome back, Alex!</h1>
+                    <h1 id="welcome">Welcome back, Alex!</h1>
                     <p>Track your progress, watch playlists, and earn certifications.</p>
                     <div class="hero-btns">
                         <button class="btn-lime" onclick="showPage('courses')">Browse All Courses</button>
@@ -80,28 +196,15 @@
                 <div class="glass-card">
                     <div class="card-header">
                         <h3>Top Courses</h3>
-                        <a href="#" class="see-all">See all</a>
+                        <a href="#" class="see-all" onclick="showPage('courses'); return false;">See all</a>
                     </div>
-                    <div class="courses-grid-layout">
+                    <div id="dashboardCoursesGrid" class="courses-grid-layout">
                         <div class="course-mini-card theme-purple">
-                            <div class="course-avatar"><img src="https://i.pravatar.cc/40?img=1" alt="UX Design Fundamentals course avatar"></div>
                             <div class="course-info">
-                                <strong>UX Design Fundamentals</strong>
-                                <div class="prog-bar"><span class="prog-fill prog-70"></span></div>
+                                <strong>Loading your courses...</strong>
+                                <div class="prog-bar"><span class="prog-fill" style="width: 0%"></span></div>
                                 <div class="course-details">
-                                    <p>Learn Google's UX Framework</p>
-                                    <button class="btn-lime-small" onclick="openVideoModal('UX Design')">Continue</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="course-mini-card theme-blue">
-                            <div class="course-avatar"><img src="https://i.pravatar.cc/40?img=2" alt="Python Mastery course avatar"></div>
-                            <div class="course-info">
-                                <strong>Python Mastery</strong>
-                                <div class="prog-bar"><span class="prog-fill prog-85"></span></div>
-                                <div class="course-details">
-                                    <p>Master Python programming</p>
-                                    <button class="btn-lime-small" onclick="openVideoModal('Python Mastery')">Continue</button>
+                                    <p>Your latest learning progress will appear here.</p>
                                 </div>
                             </div>
                         </div>
@@ -113,8 +216,12 @@
                         <h3>Quick Stats</h3>
                     </div>
                     <div class="stats-row">
-                        <div class="stat-item"><h2>8</h2><p>Hrs Today</p></div>
-                        <div class="stat-item"><h2>42</h2><p>Hrs Week</p></div>
+                        <div class="stat-item"><h2 id="statHoursToday">0</h2><p>Hours Learned</p></div>
+                        <div class="stat-item"><h2 id="statCoursesDone">0</h2><p>Courses Done</p></div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-item"><h2 id="statModulesDone">0</h2><p>Lessons Watched</p></div>
+                        <div class="stat-item"><h2 id="statCompletionRate">0%</h2><p>Completion Rate</p></div>
                     </div>
                 </div>
             </div>
@@ -124,7 +231,7 @@
             <div class="glass-card">
                 <div class="card-header">
                     <h3>All Available Courses</h3>
-                    <span class="courses-badge">8 Courses</span>
+                    <span id="coursesCountLabel" class="courses-badge">0 Courses</span>
                 </div>
                 <div id="coursesList" class="courses-detailed-layout"></div>
             </div>
@@ -132,13 +239,50 @@
 
         <div id="progress" class="page">
             <div class="glass-card">
-                <h3>Learning Achievements</h3>
-                <div id="progressContent" class="stats-grid-layout">
-                    <div class="stat-widget staggered-1">
-                        <i data-lucide="award" class="widget-icon"></i>
-                        <strong>5 Certificates</strong>
-                        <p>Earned this year</p>
-                    </div>
+                <div class="card-header">
+                    <h3>Learning Stats</h3>
+                    <span class="courses-badge" id="progressOverviewBadge">0 active tracks</span>
+                </div>
+                <div id="progressSummary" class="stats-grid-layout"></div>
+                <div id="progressContent" class="progress-list"></div>
+            </div>
+        </div>
+
+        <div id="settings" class="page">
+            <div class="glass-card settings-layout">
+                <div class="card-header">
+                    <h3>Settings</h3>
+                    <span class="courses-badge">Account & appearance</span>
+                </div>
+                <div class="settings-grid">
+                    <section class="settings-panel">
+                        <h4>Profile</h4>
+                        <p>Update your display name. Your progress stays attached to this account.</p>
+                        <form id="settingsProfileForm" class="settings-form">
+                            <label>
+                                Full Name
+                                <input type="text" id="settingsNameInput" name="name" placeholder="Your name" required>
+                            </label>
+                            <label>
+                                Email
+                                <input type="email" id="settingsEmailInput" name="email" readonly>
+                            </label>
+                            <button type="submit" class="btn-lime">Save Profile</button>
+                        </form>
+                        <div id="settingsStatus" class="settings-status"></div>
+                    </section>
+
+                    <section class="settings-panel">
+                        <h4>Preferences</h4>
+                        <p>Switch your app appearance and manage your active session.</p>
+                        <div class="settings-actions">
+                            <button type="button" id="settingsThemeButton" class="btn-glass">Toggle Dark Mode</button>
+                            <button type="button" class="btn-glass" onclick="logout()">Log Out</button>
+                        </div>
+                        <div class="settings-note">
+                            Dark mode is saved on this device, so the theme stays the way you leave it.
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
@@ -182,7 +326,7 @@
             <div class="playlist-sidebar">
                 <h4>Playlist Modules</h4>
                 <div class="search-box search-box-full">
-                    <input type="text" placeholder="Filter topics...">
+                    <input type="text" id="playlistSearchInput" placeholder="Filter topics...">
                 </div>
                 <ul id="lecturesList" class="lectures-section"></ul>
                 <div class="modal-actions">

@@ -1,12 +1,22 @@
 const BASE_URL = '';
 let currentCourse = '';
 const CERTIFICATE_SESSION_KEY = 'activeCertificate';
+let playlistRequestToken = 0;
+let cachedCourses = null;
+let cachedProgress = null;
+let cachedDashboard = null;
+
+const CHECK_ICON_SVG = `
+    <svg class="mod-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true" focusable="false">
+        <path d="M9 12l2 2 4-4"></path>
+        <circle cx="12" cy="12" r="10"></circle>
+    </svg>
+`;
 
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
-    lucide.createIcons();
-
-    // Dark mode persistence
     if (localStorage.getItem('darkMode') === 'true') {
         document.body.classList.add('dark');
     }
@@ -14,8 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeIcon = document.getElementById('themeIcon');
     if (themeIcon) {
         themeIcon.setAttribute('data-lucide', document.body.classList.contains('dark') ? 'sun' : 'moon');
-        lucide.createIcons();
     }
+
+    lucide.createIcons();
 
     loadDashboard();
     initializeModalBehavior();
@@ -139,8 +150,13 @@ function toggleDarkMode() {
 }
 
 // --- DASHBOARD ---
-async function loadDashboard() {
+async function loadDashboard(force = false) {
     try {
+        if (!force && cachedDashboard) {
+            renderDashboard(cachedDashboard.user, cachedDashboard.stats);
+            return;
+        }
+
         const [userRes, statsRes] = await Promise.all([
             fetch(`${BASE_URL}/api/user`),
             fetch(`${BASE_URL}/api/stats`)
@@ -148,45 +164,55 @@ async function loadDashboard() {
         const user = await userRes.json();
         const stats = await statsRes.json();
 
-        const welcomeEl = document.querySelector('#welcome');
-        if (welcomeEl) welcomeEl.textContent = `Welcome back, ${user.name}! (${user.points} XP)`;
-
-        const profileNameEl = document.getElementById('profileName');
-        if (profileNameEl) profileNameEl.textContent = user.name;
-
-        const statH2s = document.querySelectorAll('.stats-row h2');
-        if (statH2s[0]) statH2s[0].textContent = stats.hours_today;
-        if (statH2s[1]) statH2s[1].textContent = stats.hours_week;
+        cachedDashboard = { user, stats };
+        renderDashboard(user, stats);
     } catch (error) {
         console.warn('Dashboard API unavailable, using defaults.');
     }
 }
 
 // --- COURSES PAGE ---
-async function loadCourses() {
+async function loadCourses(force = false) {
     try {
+        if (!force && cachedCourses) {
+            renderCoursesList(cachedCourses);
+            return;
+        }
+
         const res = await fetch(`${BASE_URL}/api/courses`);
         if (!res.ok) throw new Error('API returned non-ok status');
         const courses = await res.json();
-        
-        // Ensure all courses have video counts
-        const coursesWithCounts = courses.map(course => {
+
+        cachedCourses = courses.map(course => {
             if (!course.videoCount) {
                 course.videoCount = getVideoCountForCourse(course.name);
             }
             return course;
         });
-        
-        renderCoursesList(coursesWithCounts);
+
+        renderCoursesList(cachedCourses);
     } catch (error) {
         console.warn('Courses API unavailable, loading fallback.');
         loadCoursesFallback();
     }
 }
 
+function renderDashboard(user, stats) {
+    const welcomeEl = document.querySelector('#welcome');
+    if (welcomeEl) welcomeEl.textContent = `Welcome back, ${user.name}! (${user.points} XP)`;
+
+    const profileNameEl = document.getElementById('profileName');
+    if (profileNameEl) profileNameEl.textContent = `${user.name} (${user.points} XP)`;
+
+    const statH2s = document.querySelectorAll('.stats-row h2');
+    if (statH2s[0]) statH2s[0].textContent = stats.hours_today;
+    if (statH2s[1]) statH2s[1].textContent = stats.hours_week;
+}
+
 function getVideoCountForCourse(courseName) {
     const videoMap = {
         'Advanced JavaScript': 4,
+        'UX Design Fundamentals': 3,
         'React Complete Guide': 3,
         'Python Mastery': 3,
         'Node.js & Express': 3,
@@ -254,14 +280,21 @@ function loadCoursesFallback() {
         { name: 'Cybersecurity Basics',    desc: 'Ethical hacking fundamentals', videoCount: 3 },
         { name: 'Docker & Kubernetes',     desc: 'Containerize & deploy apps', videoCount: 3 },
     ];
+    cachedCourses = fallbackCourses;
     renderCoursesList(fallbackCourses);
 }
 
 // --- PROGRESS PAGE ---
-async function loadProgress() {
+async function loadProgress(force = false) {
     try {
+        if (!force && cachedProgress) {
+            renderProgress(cachedProgress);
+            return;
+        }
+
         const res = await fetch(`${BASE_URL}/api/progress`);
         const progressData = await res.json();
+        cachedProgress = progressData;
         renderProgress(progressData);
     } catch (error) {
         console.warn('Progress API unavailable, loading fallback.');
@@ -278,6 +311,7 @@ function renderProgressFallback() {
         { name: 'Machine Learning A–Z', watched: 0, total: 4 },
         { name: 'MongoDB NoSQL', watched: 0, total: 4 },
     ];
+    cachedProgress = progressCourses;
     renderProgress(progressCourses);
 }
 
@@ -337,29 +371,38 @@ function openVideoModal(courseName) {
     if (videoModal) {
         setModalState(videoModal, true);
     }
-    
-    // Clear previous content
+
+    const playlistSearchInput = document.getElementById('playlistSearchInput');
+    if (playlistSearchInput) {
+        playlistSearchInput.value = '';
+    }
+
     const lecturesList = document.getElementById('lecturesList');
     if (lecturesList) {
-        lecturesList.innerHTML = '<li style="padding: 1rem; color: #999;">Loading modules...</li>';
+        lecturesList.innerHTML = '<li class="playlist-status">Loading modules...</li>';
     }
     
     loadCoursePlaylist(courseName);
 }
 
 function closeVideoModal() {
+    playlistRequestToken += 1;
     const videoModal = document.getElementById('videoModal');
     setModalState(videoModal, false);
 
     // ✅ FIX: clear src on the element directly — never via innerHTML
     const player = document.getElementById('videoPlayer');
-    if (player) player.src = '';
+    if (player) {
+        player.dataset.activeSrc = '';
+        player.src = 'about:blank';
+    }
 
     document.getElementById('lecturesList').innerHTML = '';
 }
 
 // Backend-connected playlist loader
 async function loadCoursePlaylist(courseName) {
+    const requestToken = ++playlistRequestToken;
     try {
         console.log(`🔄 Fetching playlist data for: "${courseName}"`);
         const [videoRes, modulesRes] = await Promise.all([
@@ -374,28 +417,29 @@ async function loadCoursePlaylist(courseName) {
 
         const videoData   = await videoRes.json();
         const modulesData = await modulesRes.json();
+        if (requestToken !== playlistRequestToken) return;
 
         if (videoData.video_url) {
             console.log(`✅ Got video URL from API: ${videoData.video_url}`);
-            setVideoSrc(videoData.video_url);
         } else {
             throw new Error('No video URL in response');
         }
         
         if (modulesData && modulesData.length > 0) {
             console.log(`✅ Got ${modulesData.length} modules from API`);
-            renderPlaylist(modulesData);
+            renderPlaylist(modulesData, videoData.video_url);
         } else {
             throw new Error('No modules data');
         }
     } catch (error) {
+        if (requestToken !== playlistRequestToken) return;
         console.warn(`⚠️ Playlist API unavailable for "${courseName}", using fallback:`, error.message);
         loadCoursePlaylistFallback(courseName);
     }
 }
 
 // ✅ FIX: always set iframe src via .src property, never innerHTML
-function setVideoSrc(url) {
+function setVideoSrc(url, autoplay = false) {
     const player = document.getElementById('videoPlayer');
     if (!player) {
         console.error('❌ Video player element not found!');
@@ -415,10 +459,13 @@ function setVideoSrc(url) {
     // Add parameters for better compatibility
     if (src.includes('youtube.com/embed')) {
         const sep = src.includes('?') ? '&' : '?';
-        src += sep + 'autoplay=0&mute=0&enablejsapi=1&rel=0';
+        src += sep + `autoplay=${autoplay ? 1 : 0}&mute=0&enablejsapi=1&rel=0`;
     }
     
     console.log(`📹 Setting video source: ${src}`);
+    if (player.dataset.activeSrc === src) return;
+
+    player.dataset.activeSrc = src;
     player.src = src;
     
     player.onerror = () => {
@@ -431,7 +478,7 @@ function setVideoSrc(url) {
     };
 }
 
-function renderPlaylist(videos) {
+function renderPlaylist(videos, initialVideoSource = '') {
     const list = document.getElementById('lecturesList');
     if (!list) return;
 
@@ -456,9 +503,9 @@ function renderPlaylist(videos) {
         </li>`;
     }).join('');
 
-    // Auto-play first video
-    if (videos.length > 0 && videos[0].id) {
-        playVideo(videos[0].id);
+    const preferredVideoSource = (videos[0] && videos[0].id) || initialVideoSource;
+    if (preferredVideoSource) {
+        setVideoSrc(preferredVideoSource);
     }
 
     lucide.createIcons();
@@ -468,7 +515,7 @@ function renderPlaylist(videos) {
 function playVideo(videoId) {
     if (!videoId) return;
     const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`;
-    setVideoSrc(embedUrl);
+    setVideoSrc(embedUrl, true);
     console.log(`▶️ Playing video: ${videoId}`);
 }
 
@@ -609,8 +656,7 @@ function loadCoursePlaylistFallback(courseName) {
     const data = fallback[courseName] || fallback['Advanced JavaScript'];
 
     console.log(`🎬 Loading video for course: "${courseName}" | URL: ${data.url}`);
-    setVideoSrc(data.url);
-    renderPlaylist(data.videos);
+    renderPlaylist(data.videos, data.url);
 }
 
 // --- PLAYLIST INTERACTIONS ---
@@ -618,8 +664,13 @@ async function markAsWatched(element) {
     if (element.classList.contains('watched')) return;
 
     element.classList.add('watched');
-    const icon = element.querySelector('.mod-icon');
-    if (icon) { icon.setAttribute('data-lucide', 'check-circle'); lucide.createIcons(); }
+    const icon = element.querySelector('.video-icon');
+    if (icon) {
+        icon.innerHTML = CHECK_ICON_SVG;
+    }
+
+    cachedProgress = null;
+    cachedDashboard = null;
 
     try {
         await fetch(`${BASE_URL}/api/complete-video`, {
@@ -663,13 +714,7 @@ function logout() {
     }
 }
 
-// Helper to trigger video play (user gesture compliant)
-window.playVideo = function() {
-    const player = document.getElementById('videoPlayer');
-    if (player && player.play) {
-        player.play().catch(e => console.log('Autoplay prevented:', e));
-    }
-};
+window.playVideo = playVideo;
 
 // --- CERTIFICATION ---
 function checkComplete() {
@@ -679,6 +724,8 @@ function checkComplete() {
 }
 
 function completeCourse() {
+    cachedDashboard = null;
+    cachedProgress = null;
     console.log('🎓 Completing course:', currentCourse);
     
     // Validate course name exists
@@ -710,9 +757,7 @@ function completeCourse() {
     
     // Show certificate modal after short delay
     console.log('🏆 Showing certificate for:', currentCourse);
-    setTimeout(() => {
-        showCertificateModal(currentCourse);
-    }, 200);
+    showCertificateModal(currentCourse);
 }
 
 function showCertificateModal(courseName, savedDate = null) {
@@ -770,11 +815,8 @@ function closeCertificateModal() {
         console.log('✅ Certificate modal closed');
     }
     
-    // Return to dashboard
-    setTimeout(() => {
-        showPage('dashboard');
-        loadDashboard();
-    }, 200);
+    showPage('dashboard');
+    loadDashboard(true);
 }
 
 function downloadCertificate() {

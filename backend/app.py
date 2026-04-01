@@ -1,3 +1,15 @@
+try:
+    from backend.eduleap_app import app, init_db
+except ModuleNotFoundError:
+    from eduleap_app import app, init_db
+
+
+if __name__ == "__main__":
+    init_db()
+    app.run(debug=True)
+"""
+
+"""
 from flask import Flask, jsonify, request , render_template
 import flask_cors
 import sqlite3
