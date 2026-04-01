@@ -33,6 +33,299 @@ body.modal-open {
     min-height: 100vh;
 }
 
+.hidden {
+    display: none !important;
+}
+
+/* Auth shell styles stay in the main CSS bundle so the page still hides the
+   dashboard shell and keeps the form layout intact if a secondary CSS request
+   is missed by a static host. */
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+}
+
+.auth-card {
+    width: min(100%, 980px);
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    background: rgba(5, 11, 34, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.auth-hero {
+    padding: 3rem;
+    background:
+        radial-gradient(circle at top right, rgba(182, 255, 64, 0.24), transparent 28%),
+        linear-gradient(155deg, rgba(29, 177, 161, 0.22), rgba(11, 20, 55, 0.9));
+}
+
+.auth-hero h1 {
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    line-height: 1.05;
+    margin-bottom: 1rem;
+}
+
+.auth-hero p {
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 28rem;
+    line-height: 1.6;
+}
+
+.auth-points {
+    margin-top: 2rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.auth-point {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.auth-point i {
+    color: var(--lime);
+}
+
+.auth-panel {
+    padding: 3rem 2.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    padding: 0.35rem;
+    margin-bottom: 1.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.auth-tab {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0.75rem 1.2rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.auth-tab.active {
+    background: var(--lime);
+    color: #081226;
+}
+
+.auth-panel h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.auth-panel p {
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 1.5rem;
+}
+
+.auth-status {
+    min-height: 1.4rem;
+    margin-bottom: 0.8rem;
+    color: #ff8c8c;
+    font-size: 0.92rem;
+}
+
+.auth-status.success {
+    color: var(--lime);
+}
+
+.social-auth {
+    margin-bottom: 1.2rem;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.85rem;
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.social-auth-buttons {
+    display: grid;
+    gap: 0.7rem;
+}
+
+.social-auth-btn {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.social-auth-btn:hover {
+    border-color: rgba(182, 255, 64, 0.4);
+}
+
+.auth-form {
+    display: grid;
+    gap: 1rem;
+}
+
+.auth-form label {
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.auth-form input {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    color: #fff;
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 3px rgba(182, 255, 64, 0.12);
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 4.8rem;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.7rem;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--lime);
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0.25rem 0.35rem;
+}
+
+.captcha-card {
+    padding: 1rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.captcha-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.captcha-refresh {
+    border: none;
+    background: rgba(182, 255, 64, 0.14);
+    color: var(--lime);
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.captcha-prompt {
+    margin-bottom: 0.8rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-weight: 600;
+}
+
+.auth-hint {
+    margin-top: 1rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.85rem;
+}
+
+.auth-actions {
+    display: grid;
+    gap: 0.8rem;
+}
+
+.auth-secondary-btn {
+    border: 1px solid rgba(182, 255, 64, 0.32);
+    background: rgba(182, 255, 64, 0.1);
+    color: #f6ffdf;
+    border-radius: 999px;
+    padding: 0.95rem 1.1rem;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.auth-help {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.auth-help-tight {
+    margin-top: 0.65rem;
+}
+
+.auth-hint code {
+    color: var(--lime);
+    font-family: inherit;
+}
+
+@media (max-width: 900px) {
+    .auth-card {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-hero,
+    .auth-panel {
+        padding: 2rem;
+    }
+}
+
 /* ── SIDEBAR ── */
 .sidebar {
     width: 240px;
@@ -277,12 +570,12 @@ body.modal-open {
 /* ── GLASS CARD ── */
 .glass-card {
     background: var(--glass);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     border: 1px solid var(--glass-border);
     border-radius: 28px;
     padding: 2rem;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.26);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     position: relative;
     overflow: hidden;
@@ -428,11 +721,11 @@ body.modal-open {
     padding: 1.5rem 2rem;
     transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
     cursor: pointer;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     overflow: hidden;
     position: relative;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.14);
 }
 
 .course-detailed-card:hover {
@@ -847,6 +1140,8 @@ body.modal-open {
     padding: 1.2rem;
     margin-bottom: 1rem;
     transition: all 0.3s ease;
+    content-visibility: auto;
+    contain-intrinsic-size: 160px;
 }
 
 .progress-course-item:hover {
@@ -926,6 +1221,8 @@ body.modal-open {
     border: 1px solid var(--glass-border);
     border-radius: 22px;
     padding: 1.6rem;
+    content-visibility: auto;
+    contain-intrinsic-size: 220px;
 }
 
 .settings-panel h4 {
@@ -1293,6 +1590,15 @@ body.modal-open {
     transform: translateY(-2px);
 }
 
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .auth-card,
+    .glass-card,
+    .course-detailed-card,
+    .profile-dropdown {
+        background: rgba(8, 14, 36, 0.94);
+    }
+}
+
 /* ── ANIMATIONS ── */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1328,6 +1634,37 @@ body.modal-open {
     .hero-text h1 { font-size: 2rem; }
     .modal-content.extended { width: 95%; max-width: 100%; }
     .glass-card { padding: 1.5rem; }
+    .auth-shell { padding: 1rem; }
+    .auth-card {
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .glass-card,
+    .course-detailed-card,
+    .profile-dropdown {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .hero-visual,
+    .book,
+    .grad-cap,
+    .cert-icon,
+    .cert-greeting,
+    .success-msg {
+        animation: none !important;
+    }
+    .glass-card:hover,
+    .course-mini-card:hover,
+    .course-detailed-card:hover,
+    .sidebar li:hover,
+    .nav-item:hover,
+    .btn-lime:hover,
+    .btn-lime-small:hover,
+    .btn-glass:hover {
+        transform: none;
+        box-shadow: none;
+    }
 }
 
 @media (max-width: 480px) {

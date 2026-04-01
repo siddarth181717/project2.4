@@ -1,16 +1,19 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/:path*",
-      "destination": "https://project-09.onrender.com/api/:path*"
+      "src": "/api/(.*)",
+      "dest": "https://project-09.onrender.com/api/$1"
     },
     {
-      "source": "/health",
-      "destination": "https://project-09.onrender.com/health"
+      "src": "/health",
+      "dest": "https://project-09.onrender.com/health"
     },
     {
-      "source": "/(.*)",
-      "destination": "/static/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/static/index.html"
     }
   ]
 }
